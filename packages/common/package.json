@@ -1,0 +1,27 @@
+{
+  "name": "common",
+  "version": "1.0.0",
+  "description": "Common functions of the project",
+  "main": "index.js",
+  "type":"module",
+  "exports": {
+    ".": "./index.js",
+    "./common": "./index.js"
+  },
+  "scripts": {
+    "test": "turbo run test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Deep5Varshney/UptimeWeb3.git"
+  },
+  "keywords": [
+    "common"
+  ],
+  "author": "Deepshikha",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Deep5Varshney/UptimeWeb3/issues"
+  },
+  "homepage": "https://github.com/Deep5Varshney/UptimeWeb3#readme"
+}

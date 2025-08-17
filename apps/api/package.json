@@ -1,0 +1,40 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "description": "API server for DePIN Uptime platform",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "echo 'Running tests in API'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Deep5Varshney/UptimeWeb3.git"
+  },
+  "keywords": [
+    "api",
+    "express",
+    "depin"
+  ],
+  "author": "Deepshikha",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Deep5Varshney/UptimeWeb3/issues"
+  },
+  "homepage": "https://github.com/Deep5Varshney/UptimeWeb3#readme",
+  "dependencies": {
+    "@clerk/clerk-sdk-node": "^5.1.6",
+    "@clerk/express": "^1.7.21",
+    "@types/express": "^5.0.3",
+    "cors": "^2.8.5",
+    "db": "*",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "node-fetch": "^3.3.2",
+    "nodemailer": "^7.0.5",
+    "twilio": "^5.8.0"
+  }
+}

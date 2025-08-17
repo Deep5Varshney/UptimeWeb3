@@ -20,5 +20,17 @@
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "compilerOptions": {
+    "checkJs": false,
+    "baseUrl": ".",
+    "paths": {
+      "db/*": [
+        "packages/db/src/*"
+      ],
+      "common/*":[
+        "packages/common/index.js"
+      ]
+    }
+  }
 }
