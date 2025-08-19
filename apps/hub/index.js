@@ -8,7 +8,7 @@ import nacl_util from "tweetnacl-util";
 
 const availableValidators = []; // { validatorId, socket, publicKey }
 const CALLBACKS = {};
-const COST_PER_VALIDATION = 100;
+const COST_PER_VALIDATION = 0.000001;
 
 const wss = new WebSocketServer({ port: 8081 });
 
@@ -32,6 +32,10 @@ wss.on("connection", (ws) => {
             }
         }
         else if (data.type === "validation_result") {
+             if (CALLBACKS[data.data.callbackId]) {
+            CALLBACKS[data.data.callbackId](data);
+            delete CALLBACKS[data.data.callbackId];
+        }
                 wss.clients.forEach(client => {
                     if (client !== ws && client.readyState === WebSocket.OPEN) {
                         client.send(JSON.stringify(data));
@@ -127,7 +131,7 @@ setInterval(async () => {
             }));
 
             CALLBACKS[callbackId] = async (data) => {
-                if (data.type === "validate") {
+                if (data.type === "validation_result") {
                     const { validatorId, status, latency, signedMessage } = data.data;
                     const verified = await verifyMessage(
                         `Replying to ${callbackId}`,
@@ -149,12 +153,15 @@ setInterval(async () => {
                             },
                         });
 
+                        console.log(`Updating validator ${validatorId} payout from ${validator.pendingPayouts} to ${validator.pendingPayouts + COST_PER_VALIDATION}`);
+
                         await tx.validator.update({
                             where: { id: validatorId },
                             data: {
                                 pendingPayouts: { increment: COST_PER_VALIDATION },
                             },
                         });
+                         console.log(`Validator payout updated successfully`);
 
                           wss.clients.forEach(client => {
                                 if (client.readyState === WebSocket.OPEN) {
@@ -166,12 +173,14 @@ setInterval(async () => {
                                             status: normalizedStatus,
                                             latency,
                                             validatorId,
+                                            payout: COST_PER_VALIDATION,
                                             timestamp: new Date().toISOString()
                                         }
                                     }));
                                 }
                             });
                     });
+                     console.log(`Transaction completed successfully for callback ${callbackId}`);
                 }
             };
         });

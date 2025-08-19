@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { CheckCircle, XCircle, Globe, Wifi, WifiOff, Clock, TrendingUp, AlertTriangle, Wallet, Zap } from "lucide-react";
+import { CheckCircle, XCircle, Globe, Wifi, WifiOff, Clock, TrendingUp, AlertTriangle, Wallet, Zap, DollarSign, Monitor, Loader2 } from "lucide-react";
 import { API_BACKEND_URL } from "../../../config";
 import { useWallet } from '@solana/wallet-adapter-react';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui'
@@ -10,15 +10,21 @@ export default function validatorDash() {
   const notificationsEndRef = useRef(null);
   const [notifications, setNotifications] = useState([]);
   const [sites, setSites] = useState([]);
-  const [validatorStats, setValidatorStats] = useState({
+ const [validatorData, setValidatorData] = useState({
+    status: "inactive",
     pendingPayouts: 0,
     websitesValidated: 0,
-    avgUptime: 0
+    avgUptime: 0,
   });
-  const [isConnecting, setIsConnecting] = useState(false);
-  const wsRef = useRef(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [dbLoaded, setDbLoaded] = useState(false);
+  const [hubLoaded, setHubLoaded] = useState(false);
+const [connectionStatus, setConnectionStatus] = useState('connecting'); 
+ const [isConnecting, setIsConnecting] = useState(false);  
+const wsRef = useRef(null);
   const pingIntervalRef = useRef({});
   const { publicKey, connected, connecting } = useWallet();
+
 const signMessage = async (message) => {
   try {
     const messageBytes = new TextEncoder().encode(message);
@@ -36,11 +42,14 @@ useEffect(() => {
 
   wsRef.current.onopen = async() => {
     console.log("Connected to Hub WebSocket");
+    setConnectionStatus('signing');
     const callbackId = crypto.randomUUID();
     const message = `Signed message for ${callbackId}, ${publicKey.toBase58()}`;
     
   const signature = await signMessage(message);
-    
+
+   if (signature) {
+        setConnectionStatus('authenticating');  
     wsRef.current.send(JSON.stringify({
       type: "signup",
       data: {
@@ -50,11 +59,20 @@ useEffect(() => {
         callbackId
       }
     }));
+  }else {
+        setConnectionStatus('error');
+        console.error("Failed to sign message");
+      }
   };
 
   wsRef.current.onmessage = (event) => {
     const data = JSON.parse(event.data);
     console.log("Raw WebSocket message:", event.data);
+
+     if (data.type === "validate" || data.type === "validation_result") {
+      setHubLoaded(true); // ✅ Hub has responded
+      setConnectionStatus('connected');
+    }
     
     if (data.type === "validate") {
       const { url, callbackId, message } = data.data;
@@ -117,10 +135,12 @@ useEffect(() => {
 
   wsRef.current.onclose = () => {
     console.log("Disconnected from Hub WebSocket");
+    setConnectionStatus('disconnected');
   };
 
 wsRef.current.onerror = (event) => {
   console.error("WebSocket error event:", event);
+  setConnectionStatus('error');
 }
 
   return () => {
@@ -132,6 +152,88 @@ wsRef.current.onerror = (event) => {
   };
 }, [connected, publicKey]);
 
+// 🔹 Fetch validator info from backend (status + pending payouts)
+useEffect(() => {
+  const fetchValidatorData = async () => {
+    try {
+       setConnectionStatus('fetching');
+      const session = JSON.parse(localStorage.getItem("validatorSession"));
+      if (!session?.walletAddress) throw new Error("Validator session not found");
+
+      const response = await fetch(
+        `${API_BACKEND_URL}/api/v1/validator/dashboard/${session.walletAddress}`
+      );
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+      const data = await response.json();
+      console.log("Fetched validator data:", data);
+
+      // only set payouts + status here, other stats come from sites
+      setValidatorData(prev => ({
+        ...prev,
+        status: "active",
+        pendingPayouts: data.pendingPayouts || 0,
+      }));
+      setDbLoaded(true);
+    } catch (err) {
+      console.error("Error fetching validator data:", err);
+      setValidatorData(prev => ({ ...prev, status: "inactive" }));
+      setDbLoaded(true);
+    } 
+  };
+
+  if (connected) {
+    fetchValidatorData();
+    const intervalId = setInterval(fetchValidatorData, 30000);
+    return () => clearInterval(intervalId);
+  }
+}, [connected]);
+
+// 🔹 Compute stats from live sites
+useEffect(() => {
+  if (sites.length > 0) {
+    const validatedCount = sites.length;
+
+    // count how many sites are Online (uptime = 100%)
+    const onlineCount = sites.filter(s => s.status === "Online").length;
+
+    // avg uptime = percentage of online sites
+    const avgUptime = ((onlineCount / validatedCount) * 100).toFixed(2);
+
+    setValidatorData(prev => ({
+      ...prev,
+      websitesValidated: validatedCount,
+      avgUptime,
+    }));
+  } else {
+    // if no sites, reset values
+    setValidatorData(prev => ({
+      ...prev,
+      websitesValidated: 0,
+      avgUptime: 0,
+    }));
+  }
+}, [sites]);
+
+useEffect(() => {
+  if (dbLoaded && hubLoaded) {
+    setIsLoading(false);
+  }
+}, [dbLoaded, hubLoaded]);
+
+ const getStatusMessage = () => {
+    switch (connectionStatus) {
+      case 'connecting': return "Connecting to validation hub...";
+      case 'signing': return "Signing authentication message...";
+      case 'authenticating': return "Authenticating with hub...";
+      case 'fetching': return "Fetching validator data...";
+      case 'connected': return "Connected and ready!";
+      case 'error': return "Connection error - retrying...";
+      case 'disconnected': return "Disconnected from hub";
+      default: return "Initializing...";
+    }
+  };
+  
   const getStatusIcon = (status, isHealthy) => {
     if (status === "Online") return <CheckCircle className="text-green-400 w-5 h-5" />;
     if (status === "Offline" || status === "Error") return <XCircle className="text-red-400 w-5 h-5" />;
@@ -167,8 +269,87 @@ wsRef.current.onerror = (event) => {
     );
   }
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-900">
+        <div className="flex flex-col items-center space-y-6 p-8 bg-gray-800/50 rounded-2xl border border-white/10">
+          <Loader2 className="w-12 h-12 text-blue-400 animate-spin" />
+          <div className="text-center">
+            <p className="text-gray-300 text-lg font-semibold mb-2">Setting up validator...</p>
+            <p className="text-gray-400 text-sm">{getStatusMessage()}</p>
+          </div>
+          <div className="w-64 h-2 bg-gray-700 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-blue-500 transition-all duration-300"
+              style={{ 
+                width: connectionStatus === 'connecting' ? '25%' : 
+                       connectionStatus === 'signing' ? '50%' : 
+                       connectionStatus === 'authenticating' ? '75%' : 
+                       connectionStatus === 'fetching' ? '90%' : '100%' 
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen p-6 space-y-8">
+    <div className="min-h-screen p-5 space-y-4">
+
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                  <div className="bg-gradient-to-br from-gray-900/50 to-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="text-gray-400">Overall Status</div>
+                      <div className={`w-4 h-4 rounded-full ${
+                        validatorData.status === 'active' ? 'bg-green-500' : 
+                        validatorData.status === 'inactive' ? 'bg-red-500' : 'bg-yellow-500'
+                      } animate-pulse`}></div>
+                    </div>
+                    <div className={`text-2xl font-bold ${
+                      validatorData.status === 'active' ? 'text-green-400' : 
+                      validatorData.status === 'inactive' ? 'text-red-400' : 'text-yellow-400'
+                    } capitalize`}>
+                      {validatorData.status === 'active' ? 'Active' : 'Inactive'}
+                    </div>
+                    <div className="text-sm text-gray-400 mt-1">
+                      Validator {validatorData.status === 'active' ? 'Online' : 'Offline'}
+                    </div>
+                  </div>
+    
+                  <div className="bg-gradient-to-br from-gray-900/50 to-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="text-gray-400">Pending Payouts</div>
+                      <DollarSign className="w-5 h-5 text-green-400" />
+                    </div>
+                    <div className="text-2xl font-bold text-green-400">
+                      ${validatorData.pendingPayouts.toFixed(2)}
+                    </div>
+                    <div className="text-sm text-gray-400 mt-1">USDC rewards</div>
+                  </div>
+    
+                  <div className="bg-gradient-to-br from-gray-900/50 to-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="text-gray-400">Websites Validated</div>
+                      <Monitor className="w-5 h-5 text-blue-400" />
+                    </div>
+                    <div className="text-2xl font-bold text-white">
+                      {validatorData.websitesValidated}
+                    </div>
+                    <div className="text-sm text-gray-400 mt-1">Total validated</div>
+                  </div>
+    
+                  <div className="bg-gradient-to-br from-gray-900/50 to-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="text-gray-400">Avg Uptime</div>
+                      <TrendingUp className="w-5 h-5 text-green-400" />
+                    </div>
+                    <div className="text-2xl font-bold text-green-400">
+                      {validatorData.avgUptime}%
+                    </div>
+                    <div className="text-sm text-gray-400 mt-1">Your performance</div>
+                  </div>
+                </div>
 
       {/* Hub Notifications */}
       {notifications.length > 0 && (

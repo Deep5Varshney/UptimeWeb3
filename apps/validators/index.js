@@ -53,6 +53,8 @@ async function handleSignup(ws, keypair) {
       signedMessage: await signMessage(message, keypair)
     }
   }));
+  
+  console.log(`Sent signup request with callback ${callbackId}`);
 }
 
 async function handleMessage(data, keypair) {
@@ -60,9 +62,16 @@ async function handleMessage(data, keypair) {
     const message = JSON.parse(data);
     console.log("Received message type:", message.type);
     
+    // Fix: Handle signup response to get validatorId
+    if (message.type === "signup") {
+      validatorId = message.data.validatorId;
+      console.log(`✅ Signup successful! Validator ID: ${validatorId}`);
+      return;
+    }
+    
     if (message.type === "validate") {
       const { url, callbackId } = message.data;
-      console.log(`Starting validation for ${url}`);
+      console.log(`🔍 Starting validation for ${url} (callback: ${callbackId})`);
       await startValidation(url, callbackId, keypair);
     }
   } catch (error) {
@@ -71,29 +80,38 @@ async function handleMessage(data, keypair) {
 }
 
 async function startValidation(url, callbackId, keypair) {
-  if (activeValidations.has(url)) return;
+  if (activeValidations.has(url)) {
+    console.log(`⚠️ Validation already active for ${url}`);
+    return;
+  }
 
   const validate = async () => {
     try {
+      console.log(`🌐 Fetching ${url}...`);
       const startTime = Date.now();
       const response = await fetch(url);
       const latency = Date.now() - startTime;
       const status = response.ok ? "up" : "down";
       
-      reportValidationResult(url, callbackId, status, latency, keypair);
+      console.log(`📊 Validation result: ${status} (${latency}ms) for ${url}`);
+      await reportValidationResult(url, callbackId, status, latency, keypair);
     } catch (error) {
-      reportValidationResult(url, callbackId, "down", 0, keypair);
+      console.log(`❌ Validation failed for ${url}:`, error.message);
+      await reportValidationResult(url, callbackId, "down", 0, keypair);
     }
   };
+  
   await validate();
 
   const interval = setInterval(validate, PING_INTERVAL);
   activeValidations.set(url, { interval, callbackId });
+  console.log(`⏰ Set up recurring validation for ${url} every ${PING_INTERVAL}ms`);
 }
 
 async function reportValidationResult(url, callbackId, status, latency, keypair) {
   try {
-    const signature = await signMessage(`Result for ${callbackId}`, keypair);
+    // Fix: Use correct message format that matches hub verification
+    const signature = await signMessage(`Replying to ${callbackId}`, keypair);
     
     const result = {
       type: "validation_result",
@@ -102,15 +120,24 @@ async function reportValidationResult(url, callbackId, status, latency, keypair)
         url,
         status: status === "up" ? "Good" : "Bad", 
         latency,
-        validatorId,
+        validatorId, // This should now be set from signup response
         signedMessage: signature
       }
     };
     
-    console.log("Sending validation result:", result);
-    ws.send(JSON.stringify(result));
+    console.log(`📤 Sending validation result for ${url}:`, {
+      status: result.data.status,
+      latency: result.data.latency,
+      validatorId: result.data.validatorId
+    });
+    
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(result));
+    } else {
+      console.error("❌ WebSocket not open, cannot send validation result");
+    }
   } catch (error) {
-    console.error("Error reporting validation result:", error);
+    console.error("❌ Error reporting validation result:", error);
   }
 }
 
@@ -131,8 +158,13 @@ async function getPublicIp() {
 }
 
 function reconnect(keypair) {
-  console.log("Attempting to reconnect...");
-  setTimeout(() => initValidator(keypair), 5000);
+  console.log("🔄 Connection lost. Attempting to reconnect in 5 seconds...");
+  
+  // Clear active validations on disconnect
+  activeValidations.forEach(({ interval }) => clearInterval(interval));
+  activeValidations.clear();
+  
+  setTimeout(() => initValidator(), 5000);
 }
 
 initValidator().catch(console.error);

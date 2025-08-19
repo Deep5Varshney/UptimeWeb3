@@ -40,7 +40,12 @@ export default function DePINUptimeDashboard() {
   const { websites, refreshWebsites, loading } = useWebsites();
   const [userRole, setUserRole] = useState(null);
   const {getToken} = useAuth();
-  const [validatorData, setValidatorData] = useState(null);
+   const [validatorData, setValidatorData] = useState({
+    pendingPayouts: 0,
+    websitesValidated: 0,
+    avgUptime: 0,
+    status: 'loading' 
+  });
   const searchParams = useSearchParams();
   const roleFromUrl = searchParams.get("role");
   const [processedWebsites, setProcessedWebsites] = useState([]);
@@ -49,7 +54,7 @@ export default function DePINUptimeDashboard() {
   const [activeAlerts, setActiveAlerts] = useState([]);
   const [expanded, setExpanded] = useState(false);
   const { isSignedIn } = useAuth(); 
-const [isProcessingData, setIsProcessingData] = useState(true);
+  const [isProcessingData, setIsProcessingData] = useState(true);
   console.log(roleFromUrl);
 
   useEffect(() => {
@@ -644,53 +649,7 @@ if ((loading || (userRole === 'admin' && isProcessingData)) && processedWebsites
              !validatorData ? (
     <p>Loading validator dashboard...</p>
   ) : (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-              <div className="bg-gradient-to-br from-gray-900/50 to-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="text-gray-400">Overall Status</div>
-                  <div className={`w-4 h-4 rounded-full bg-green-500 animate-pulse`}></div>
-                </div>
-                <div className="text-2xl font-bold text-green-400 capitalize">
-                  Active
-                </div>
-                <div className="text-sm text-gray-400 mt-1">
-                  Validator Online
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-br from-gray-900/50 to-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="text-gray-400">Pending Payouts</div>
-                  <DollarSign className="w-5 h-5 text-green-400" />
-                </div>
-                <div className="text-2xl font-bold text-green-400">
-                  ${validatorData.pendingPayouts}
-                </div>
-                <div className="text-sm text-gray-400 mt-1">USDC rewards</div>
-              </div>
-
-              <div className="bg-gradient-to-br from-gray-900/50 to-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="text-gray-400">Websites Validated</div>
-                  <Monitor className="w-5 h-5 text-blue-400" />
-                </div>
-                <div className="text-2xl font-bold text-white">
-                  {validatorData.websitesValidated}
-                </div>
-                <div className="text-sm text-gray-400 mt-1">Total validated</div>
-              </div>
-
-              <div className="bg-gradient-to-br from-gray-900/50 to-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="text-gray-400">Avg Uptime</div>
-                  <TrendingUp className="w-5 h-5 text-green-400" />
-                </div>
-                <div className="text-2xl font-bold text-green-400">
-                  {validatorData.avgUptime}%
-                </div>
-                <div className="text-sm text-gray-400 mt-1">Your performance</div>
-              </div>
-            </div>
+            <ValidatorDash></ValidatorDash>  
   )
           )}
 {activeAlerts.length > 0 && (
@@ -787,14 +746,15 @@ if ((loading || (userRole === 'admin' && isProcessingData)) && processedWebsites
           <div className="space-y-4">
             <div className="flex items-center justify-between">
                <h2 className="text-xl font-semibold">
-                {userRole === 'admin' ? 'Monitored Websites' : 'Sites to Monitor Today'}
+                {userRole === 'admin' ? 'Monitored Websites' : ''}
               </h2>
+              {userRole === 'admin' ?(
               <button 
                 onClick={refreshWebsites}
                 className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
               >
                 Refresh Data
-              </button>
+              </button>) : null}
             </div>
 
             {userRole === 'validator' ? (
@@ -802,7 +762,7 @@ if ((loading || (userRole === 'admin' && isProcessingData)) && processedWebsites
               !validatorData ? (
               <p>Loading validator dashboard...</p>
             ) : (
-             <ValidatorDash></ValidatorDash>
+              console.log("Validator Dashboard")
             )
             ) : (
             processedWebsites.length === 0 ? (
