@@ -1,135 +1,294 @@
-# Turborepo starter
+# UptimeWeb3 – Decentralized Ethereum Transaction Platform
 
-This Turborepo starter is maintained by the Turborepo core team.
+UptimeWeb3 is a decentralized application (DApp) that enables users to securely send Ethereum transactions through MetaMask while recording transaction history on the Ethereum blockchain. Built using React, Solidity, Hardhat, and Ethers.js, the platform demonstrates the integration of modern frontend technologies with smart contracts for Web3 applications.
 
-## Using this example
+---
 
-Run the following command:
+# Overview
 
-```sh
-npx create-turbo@latest
+Traditional payment systems rely on centralized intermediaries for processing financial transactions.
+
+UptimeWeb3 leverages blockchain technology to eliminate intermediaries by allowing users to directly transfer Ethereum between wallets using smart contracts deployed on the Ethereum network.
+
+The application provides a clean user interface for connecting MetaMask, initiating transactions, and viewing transaction history in a decentralized environment.
+
+---
+
+# Architecture
+
+```text
+               User
+                 │
+                 ▼
+          React Frontend
+                 │
+         Connect MetaMask
+                 │
+                 ▼
+          Ethers.js Library
+                 │
+                 ▼
+        Solidity Smart Contract
+                 │
+                 ▼
+         Ethereum Blockchain
+                 │
+                 ▼
+      Transaction Confirmation
 ```
 
-## What's inside?
+---
 
-This Turborepo includes the following packages/apps:
+# Tech Stack
 
-### Apps and Packages
+| Technology | Purpose |
+|------------|---------|
+| React.js | Frontend Development |
+| Vite | React Build Tool |
+| Solidity | Smart Contract Development |
+| Hardhat | Smart Contract Development & Testing |
+| Ethers.js | Blockchain Interaction |
+| MetaMask | Ethereum Wallet |
+| Ethereum | Blockchain Network |
+| Sepolia Testnet | Smart Contract Deployment |
+| Tailwind CSS | UI Styling |
+| Git & GitHub | Version Control |
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+---
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+# Features
 
-### Utilities
+- 🔗 Connect MetaMask Wallet
+- 💰 Send Ethereum Transactions
+- 📜 Smart Contract Integration
+- ⛓️ Blockchain Transaction Recording
+- 📋 Transaction History
+- 🔐 Secure Wallet Authentication
+- ⚡ Fast Web3 Interaction using Ethers.js
+- 🌐 Decentralized Architecture
+- 🎨 Responsive User Interface
 
-This Turborepo has some additional tools already setup for you:
+---
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+# Smart Contract Workflow
 
-### Build
-
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+```text
+User Connects Wallet
+        │
+        ▼
+Enter Receiver Address
+        │
+        ▼
+Enter ETH Amount
+        │
+        ▼
+Call Smart Contract
+        │
+        ▼
+MetaMask Confirmation
+        │
+        ▼
+Ethereum Transaction
+        │
+        ▼
+Blockchain Validation
+        │
+        ▼
+Transaction Stored
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+---
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+# Project Workflow
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+```text
+React UI
+     │
+     ▼
+Connect MetaMask
+     │
+     ▼
+Ethers.js
+     │
+     ▼
+Solidity Contract
+     │
+     ▼
+Ethereum Network
+     │
+     ▼
+Transaction Receipt
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+---
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+# Installation
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
+Clone the repository
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+```bash
+git clone https://github.com/Deep5Varshney/UptimeWeb3.git
 ```
 
-## Useful Links
+Navigate into the project
 
-Learn more about the power of Turborepo:
+```bash
+cd UptimeWeb3
+```
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+Install dependencies
+
+```bash
+npm install
+```
+
+Run the development server
+
+```bash
+npm run dev
+```
+
+---
+
+## Smart Contract Setup
+
+Compile contracts
+
+```bash
+npx hardhat compile
+```
+
+Deploy contract
+
+```bash
+npx hardhat run scripts/deploy.js --network sepolia
+```
+
+Start local Hardhat node (optional)
+
+```bash
+npx hardhat node
+```
+
+---
+
+# Usage
+
+1. Install MetaMask.
+2. Connect your wallet.
+3. Switch to the Sepolia Test Network.
+4. Enter the recipient wallet address.
+5. Specify the ETH amount.
+6. Confirm the transaction in MetaMask.
+7. Wait for blockchain confirmation.
+8. View transaction history.
+
+---
+
+# Project Structure
+
+```text
+UptimeWeb3/
+│
+├── client/
+│   ├── src/
+│   ├── components/
+│   ├── context/
+│   ├── assets/
+│   └── package.json
+│
+├── smart_contract/
+│   ├── contracts/
+│   │      Transactions.sol
+│   ├── scripts/
+│   ├── artifacts/
+│   ├── hardhat.config.js
+│   └── package.json
+│
+├── README.md
+└── LICENSE
+```
+
+---
+
+# Smart Contract Features
+
+- Ethereum Transfer
+- Transaction Logging
+- Wallet Verification
+- Immutable Transaction Records
+- Secure Blockchain Storage
+
+---
+
+# Web3 Features
+
+- MetaMask Wallet Integration
+- Ethereum Testnet Support
+- Smart Contract Deployment
+- Decentralized Payments
+- Blockchain-Based Transactions
+- Secure Wallet Authentication
+
+---
+
+# Security
+
+- Smart Contract Validation
+- Wallet-Based Authentication
+- Blockchain Transaction Verification
+- Immutable Ledger Storage
+- No Centralized Payment Gateway
+
+---
+
+# Performance Highlights
+
+- Lightweight React Frontend
+- Fast Blockchain Interaction with Ethers.js
+- Efficient Smart Contract Execution
+- Decentralized Transaction Processing
+- Responsive User Experience
+
+---
+
+# Future Enhancements
+
+- Multi-Token Support (ERC-20)
+- Transaction Analytics Dashboard
+- NFT Marketplace Integration
+- WalletConnect Support
+- ENS Domain Support
+- Gas Fee Estimation
+- QR Code Payments
+- Multi-chain Compatibility
+- User Transaction Search
+- Dark Mode
+
+---
+
+# Learning Outcomes
+
+This project strengthened my understanding of:
+
+- Blockchain Fundamentals
+- Ethereum Ecosystem
+- Solidity Smart Contracts
+- Hardhat Development Environment
+- Ethers.js
+- MetaMask Integration
+- Web3 Development
+- Decentralized Applications (DApps)
+- Smart Contract Deployment
+- Blockchain Security
+
+---
+
+# Why This Project?
+
+This project demonstrates practical experience in **Web3 development**, including smart contract development, blockchain interaction, decentralized application architecture, and secure wallet integration. It showcases the ability to build real-world blockchain applications using the Ethereum ecosystem and modern JavaScript technologies.
+
+---
+## License
+
+This project is licensed under the MIT License.
