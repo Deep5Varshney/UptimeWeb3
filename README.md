@@ -287,8 +287,3 @@ This project strengthened my understanding of:
 # Why This Project?
 
 This project demonstrates practical experience in **Web3 development**, including smart contract development, blockchain interaction, decentralized application architecture, and secure wallet integration. It showcases the ability to build real-world blockchain applications using the Ethereum ecosystem and modern JavaScript technologies.
-
----
-## License
-
-This project is licensed under the MIT License.
